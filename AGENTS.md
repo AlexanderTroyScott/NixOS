@@ -62,7 +62,7 @@ Theming is centralized via Stylix in `nixos/desktop.nix`. Uses Dracula base16 sc
 
 ### Display management
 
-Monitor profiles are handled by **Kanshi** (`services.kanshi` in `home-manager/home.nix`), not by Hyprland monitor config. `home-manager/hypr/monitors.nix` explicitly defers to Kanshi. When editing display settings, edit the Kanshi profiles in `home.nix`.
+Monitor configuration lives in `home-manager/hypr/monitors.nix` as static Hyprland monitor rules (generated into `monitors.lua`, loaded from `hyprland.lua`). Kanshi is disabled (`services.kanshi.enable = false` in `home-manager/home.nix`). When editing display settings, edit the monitor rules in `home-manager/hypr/monitors.nix`.
 
 ## File map
 
@@ -83,13 +83,13 @@ Monitor profiles are handled by **Kanshi** (`services.kanshi` in `home-manager/h
 
 | File | Purpose |
 |------|---------|
-| `home.nix` | User packages, session vars, git config, Kanshi profiles — imports everything else |
-| `hypr/hyprland.nix` | Keybindings, window rules, animations |
+| `home.nix` | User packages, session vars, git config — imports everything else |
+| `hypr/hyprland.nix` | Keybindings, window rules, animations, autostart |
 | `hypr/hyprpanel.nix` | Bar config |
 | `hypr/hyprlock.nix` | Lock screen |
-| `hypr/hypridle.nix` | Idle timeouts (5min lock → 5.5min DPMS → 30min suspend) |
-| `hypr/hyprpaper.nix` | Wallpaper |
-| `hypr/monitors.nix` | ASUS keyboard backlight bindings; display config deferred to Kanshi |
+| `hypr/hypridle.nix` | Idle timeouts (5min lock → 5.5min DPMS → 30min suspend); launched from the autostart block in `hypr/hyprland.nix` |
+| `hypr/hyprpaper.nix` | Wallpaper (hyprpaper runs as the `hyprpaper.service` systemd user service created by Stylix's hyprpaper target — do not also autostart it) |
+| `hypr/monitors.nix` | Monitor rules (LG 4Ks when docked, eDP-1 undocked) + ASUS keyboard backlight bindings |
 | `vscode.nix` | VS Code extensions and settings |
 | `kitty.nix` | Terminal config |
 | `fuzzel.nix` | App launcher |
