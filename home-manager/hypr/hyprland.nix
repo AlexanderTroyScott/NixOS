@@ -178,7 +178,8 @@
         -- Autostart
         hl.on("hyprland.start", function()
             hl.exec_cmd("systemctl --user import-environment WAYLAND_DISPLAY")
-            hl.exec_cmd("hyprpaper")
+            -- hyprpaper runs as a systemd user service (hyprpaper.service), not from autostart
+            hl.exec_cmd("hypridle")
             hl.exec_cmd("waybar")
             hl.exec_cmd("lxqt-policykit-agent")
         end)
