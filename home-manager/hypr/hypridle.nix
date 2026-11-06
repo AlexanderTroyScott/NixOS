@@ -16,8 +16,8 @@
     # Tracked upstream: hyprwm/Hyprland discussions #16840 and #16801.
     # Reproduces on both 0.57.0/aq 0.15.1 and 0.57.1/aq 0.16.0, so updating
     # won't help - re-enable this listener once upstream fixes it.
-    # (Screen now stays on until the suspend below; shorten that timeout if
-    # battery life matters.)
+    # (Screen now stays on until the suspend below; its timeout was shortened
+    # to 5min to compensate for the lost DPMS blanking.)
     # listener {
     #   timeout = 380                           # 5.5min
     #   on-timeout = hyprctl dispatch dpms off  # screen off when timeout has passed
@@ -25,7 +25,7 @@
     # }
 
     listener {
-      timeout = 1800                          # 30min
+      timeout = 300                           # 5min
       on-timeout = systemctl suspend          # suspend pc
     }
   '';
