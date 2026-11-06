@@ -15,13 +15,16 @@
       url = "github:NixOS/nixpkgs/release-21.11";
     });
 
-    # gtk2 is being removed from nixpkgs (NixOS/nixpkgs#410814) and now errors
-    # at eval. OnlyOffice 9.4 doesn't actually need gtk2; upstream dropped it in
-    # NixOS/nixpkgs#582158 (merged 2026-11-02). Remove this override once the
-    # pinned nixos-unstable includes that commit.
-    onlyoffice-desktopeditors = prev.onlyoffice-desktopeditors.override {
-      gtk2 = null;
-    };
+    # opencode 2.2.5 ships one node_modules FOD hash for all platforms, but the
+    # output differs per platform, so the build fails with a hash mismatch on
+    # Linux. Backport of NixOS/nixpkgs#582675 (the correct Linux hash). Remove
+    # this override once the pinned nixos-unstable includes commit c399e1b7
+    # (merged 2026-11-04).
+    opencode = prev.opencode.overrideAttrs (oldAttrs: {
+      node_modules = oldAttrs.node_modules.overrideAttrs (_: {
+        outputHash = "sha256-prx9dX7kUvs/E3zopkaPk5LXh3xJAy5sZeum/W8L7cA=";
+      });
+    });
 
     #pcloud = prev.pcloud.overrideAttrs (oldAttrs: {
     #  version = "unstable-2021-12-10";
