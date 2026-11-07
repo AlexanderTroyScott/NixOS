@@ -1,5 +1,5 @@
 # This file defines overlays
-{inputs, ...}: {
+{inputs, ...}: let
   # This one brings our custom packages from the 'pkgs' directory
   additions = final: _prev: import ../pkgs final;
 
@@ -15,17 +15,6 @@
       url = "github:NixOS/nixpkgs/release-21.11";
     });
 
-    # opencode 2.2.5 ships one node_modules FOD hash for all platforms, but the
-    # output differs per platform, so the build fails with a hash mismatch on
-    # Linux. Backport of NixOS/nixpkgs#582675 (the correct Linux hash). Remove
-    # this override once the pinned nixos-unstable includes commit c399e1b7
-    # (merged 2026-11-04).
-    opencode = prev.opencode.overrideAttrs (oldAttrs: {
-      node_modules = oldAttrs.node_modules.overrideAttrs (_: {
-        outputHash = "sha256-prx9dX7kUvs/E3zopkaPk5LXh3xJAy5sZeum/W8L7cA=";
-      });
-    });
-
     #pcloud = prev.pcloud.overrideAttrs (oldAttrs: {
     #  version = "unstable-2021-12-10";
     #  src = final.fetchFromGitHub {
@@ -36,6 +25,8 @@
     #  };
     #});
   };
+in {
+  inherit additions modifications;
 
   # When applied, the unstable nixpkgs set (declared in the flake inputs) will
   # be accessible through 'pkgs.unstable'
@@ -43,6 +34,10 @@
     unstable = import inputs.nixpkgs {
       system = final.stdenv.hostPlatform.system;
       config.allowUnfree = true;
+      # Apply our overlay tweaks here too. desktop.nix pulls packages from
+      # pkgs.unstable; without this, overrides in `modifications` (hash fixes
+      # etc.) silently do not apply to them.
+      overlays = [additions modifications];
     };
   };
 }
