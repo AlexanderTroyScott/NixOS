@@ -92,6 +92,23 @@
           }
         ];
       };
+
+      # Headless server like coral (different disks/user). Scaffolded —
+      # regenerate its hardware-configuration.nix on the device first.
+      prism = nixpkgs.lib.nixosSystem {
+        specialArgs = {inherit inputs outputs;};
+        modules = [
+          ./nixos/hosts/prism/configuration.nix
+          ./nixos/hosts/prism/hardware-configuration.nix
+          home-manager.nixosModules.home-manager
+          {
+            home-manager = {
+              extraSpecialArgs = {inherit inputs outputs;};
+              users.alex.imports = [./nixos/hosts/prism/home.nix];
+            };
+          }
+        ];
+      };
     };
   };
 }
