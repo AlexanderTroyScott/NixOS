@@ -126,6 +126,7 @@ in
       clipse #clipboard manager              https://github.com/savedra1/clipse?tab=readme-ov-file
       #Utilities
       htop
+      mcp-nixos # MCP server for NixOS - in profile so `nix.gc` can't evict it between OpenCode connects
       zoom-us
       google-chrome
       #antigravity-fhs
