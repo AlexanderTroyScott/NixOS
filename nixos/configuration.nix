@@ -159,8 +159,11 @@
   '';
   security.polkit.enable = true;
 
+  # unraid.lan is pinned because the router's DNS record has pointed at the
+  # wrong host, which breaks the NFS mounts in hardware/storage.nix.
   networking.extraHosts = ''
     192.168.209.156 remote-builder
+    192.168.2.2 unraid.lan
   '';
   # https://nixos.wiki/wiki/FAQ/When_do_I_update_stateVersion
   system.stateVersion = "23.05";
