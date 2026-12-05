@@ -82,6 +82,7 @@
     git # Repositories
     pciutils # Computer Utility Info
     usbutils # USB Utility Info
+    android-tools # adb/fastboot (smart watch development; device access via systemd uaccess)
     wget # Downloader
     dunst # Notifications
     libnotify # Dependency for Dunst
