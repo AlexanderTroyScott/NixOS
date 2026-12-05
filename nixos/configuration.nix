@@ -6,17 +6,17 @@
   lib,
   config,
   pkgs,
-  home-manager,
   ...
 }: {
   # You can import other NixOS modules here
   imports = [
-         #./hardware/zenbook/hardware-settings.nix
-          
-          #./hardware/yubikey.nix
-          ./hardware/storage.nix
-          ./hardware/printer.nix
-          #./configs/fonts.nix
+    #./hardware/zenbook/hardware-settings.nix
+
+    ./hardware/yubikey.nix
+    ./hardware/storage.nix
+    ./hardware/printer.nix
+    ./configs/docker.nix
+    #./configs/fonts.nix
 
     # If you want to use modules your own flake exports (from modules/nixos):
     # outputs.nixosModules.example
@@ -25,27 +25,19 @@
     # inputs.hardware.nixosModules.common-cpu-amd
     # inputs.hardware.nixosModules.common-ssd
 
-
-
     # You can also split up your configuration and import pieces of it here:
     # ./users.nix
     ./configs/wireguard.nix
     ./configs/fonts.nix
     #./configs/xwayland.nix
     # Import your generated (nixos-generate-config) hardware configuration
-
-    #Home manager
-    #inputs.home-manager.nixosModules.default
-    inputs.home-manager.nixosModules.home-manager
   ];
 
-   # Use latest kernel.
+  # Use latest kernel.
   #boot.kernelPackages = pkgs.linuxPackages_latest;
   home-manager.backupFileExtension = "backup";
-services.xserver.enable = true;  
-  
 
-nixpkgs = {
+  nixpkgs = {
     # You can add overlays here
     overlays = [
       # Add overlays your own flake exports (from overlays and pkgs dir):
@@ -68,6 +60,9 @@ nixpkgs = {
       # Disable if you don't want unfree packages
       allowUnfree = true;
       allowUnsupportedSystem = true;
+      permittedInsecurePackages = [
+        "pnpm-10.29.2"
+      ];
     };
   };
   #nix.settings.builders = [ ];
@@ -83,25 +78,26 @@ nixpkgs = {
 
     settings = {
       # Enable flakes and new 'nix' command
-      experimental-features = "nix-command flakes";
+      experimental-features = ["nix-command" "flakes"];
       # Deduplicate and optimize nix store
       auto-optimise-store = true;
       trusted-users = [
-  "root"
-  "alex"
-  "builder"
-  "@wheel"
-];
-allowed-users = [ "root" "builder" "alex" "@wheel"];
+        "root"
+        "alex"
+        "builder"
+        "@wheel"
+      ];
+      allowed-users = ["root" "builder" "alex" "@wheel"];
     };
-    gc = {                                  # Automatic garbage collection
+    gc = {
+      # Automatic garbage collection
       automatic = true;
       dates = "weekly";
       options = "--delete-older-than 7d";
     };
   };
   #Timezone and Keyboard
-  time.timeZone = "America/Chicago";
+  time.timeZone = lib.mkDefault "America/Chicago";
   #time.timeZone = "Europe/London";
   services.timesyncd.enable = true;
   #services.automatic-timezoned.enable = true;
@@ -122,37 +118,19 @@ allowed-users = [ "root" "builder" "alex" "@wheel"];
     LC_TELEPHONE = "en_US.UTF-8";
     LC_TIME = "en_US.UTF-8";
   };
-  services.devmon.enable = true;
-  services.gvfs.enable = true;
-  services.udisks2.enable = true;
-virtualisation.docker.enable = true;
-environment.systemPackages = with pkgs.unstable; [
-      inputs.zen-browser.packages."${system}".default
-      libva
-      libva-utils      # Video Acceleration Info (intel)
-      git              # Repositories
-      pciutils         # Computer Utility Info
-      pipewire         # Sound
-      usbutils         # USB Utility Info
-      wget             # Downloader
-      mesa-demos       # Get graphics card info
-        alsa-utils
-      
-      libxml2
-      pamixer          # Pulse Audio Mixer
-      blueman          # Bluetooth
-      wireguard-tools
-      lshw
-      udiskie
-      cifs-utils #SMB/CIFS share for unraid
-      libsecret #for keyring remembering secrets
-      lxqt.lxqt-policykit #polkit, for popsicle in hyprland
-    ];
+  virtualisation.docker.enable = true;
   programs.steam.enable = true;
+  programs.steam.gamescopeSession.enable = true; #steam resolution scaling
 
-  networking.networkmanager.enable = true;
+  # SSD TRIM optimization
+  services.fstrim.enable = true;
+
+  # Compressed swap in RAM for better memory pressure handling
+  zramSwap.enable = true;
+
+  networking.networkmanager.enable = lib.mkDefault true;
   # TODO: This is just an example, be sure to use whatever bootloader you prefer
-  boot.loader.systemd-boot.enable = true;
+  boot.loader.systemd-boot.enable = lib.mkDefault true;
 
   # TODO: Configure your system-wide user settings (groups, etc), add more users as needed.
   users.users = {
@@ -167,25 +145,26 @@ environment.systemPackages = with pkgs.unstable; [
         # TODO: Add your SSH public key(s) here, if you plan on using SSH to connect
       ];
       # TODO: Be sure to add any other groups you need (such as networkmanager, audio, docker, etc)
-      extraGroups = [ "wheel" "networkmanager" "video" "audio" "camera" "input" "docker" "storage"];
+      extraGroups = ["wheel" "networkmanager" "video" "audio" "camera" "input" "docker" "storage"];
     };
   };
-nix.extraOptions = ''
-    connect-timeout = 100
-  stalled-download-timeout = 100
-'';
-programs.ssh.extraConfig = ''
-  ServerAliveInterval 60
-  ServerAliveCountMax 120
-  TCPKeepAlive yes
-'';
-security.polkit.enable = true;
+  nix.extraOptions = ''
+      connect-timeout = 100
+    stalled-download-timeout = 100
+  '';
+  programs.ssh.extraConfig = ''
+    ServerAliveInterval 60
+    ServerAliveCountMax 120
+    TCPKeepAlive yes
+  '';
+  security.polkit.enable = true;
 
-
-networking.extraHosts = ''
-  192.168.209.156 remote-builder
-  192.168.190.196:8006 proxmox.lan
-'';
+  # unraid.lan is pinned because the router's DNS record has pointed at the
+  # wrong host, which breaks the NFS mounts in hardware/storage.nix.
+  networking.extraHosts = ''
+    192.168.209.156 remote-builder
+    192.168.2.2 unraid.lan
+  '';
   # https://nixos.wiki/wiki/FAQ/When_do_I_update_stateVersion
   system.stateVersion = "23.05";
 }

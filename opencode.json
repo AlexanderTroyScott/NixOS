@@ -1,0 +1,14 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "mcp": {
+    "servers": {
+      "nixos": {
+        "type": "local",
+        "command": ["nix", "run", "nixpkgs#mcp-nixos"],
+        "timeout": {
+          "startup": 60000
+        }
+      }
+    }
+  }
+}
