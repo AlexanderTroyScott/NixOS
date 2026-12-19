@@ -43,7 +43,7 @@
         tokenFile = "/etc/nixos/actuary.token.2026";
         labels = ["traefik" "prism"];
         name = "prism2";
-        workDir = "/tmp/runner1";
+        workDir = "/home/alex/runner1";
         extraPackages = with pkgs; [
           docker
           docker-compose
